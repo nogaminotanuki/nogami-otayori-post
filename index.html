@@ -74,11 +74,11 @@ input,textarea{width:100%;background:#fffcfe;color:var(--ink);border:1.5px solid
   <main class="panel">
     <h2 class="section-title">なにを送る？</h2>
     <div class="mode-grid" role="group" aria-label="おたよりの種類">
-      <button type="button" class="mode" data-type="normal" aria-pressed="true">ふつうの<br>おたより</button>
+      <button type="button" class="mode" data-type="normal" aria-pressed="true">ノガミ宛<br>お便り</button>
       <button type="button" class="mode" data-type="half" aria-pressed="false">下半期<br>ふりかえり</button>
       <button type="button" class="mode" data-type="anniversary" aria-pressed="false">12周年<br>おたより</button>
     </div>
-    <div id="normal-fields"><div class="field"><label for="normal-message">おたより</label><textarea id="normal-message" placeholder="推しのこと、本丸のこと。なんでも聞かせてね。"></textarea></div></div>
+    <div id="normal-fields"><div class="field"><label for="normal-message">おたより</label><textarea id="normal-message" placeholder="配信の感想、推しの話、最近あったこと。気軽に聞かせてね。"></textarea></div></div>
     <div id="half-fields" hidden>
       <div class="field"><span class="small-title">いつのお話？ <span class="hint">複数選べます</span></span><div class="month-grid" id="month-grid"></div></div>
       <div id="month-fields"></div>
@@ -109,7 +109,7 @@ input,textarea{width:100%;background:#fffcfe;color:var(--ink);border:1.5px solid
   const monthField = month => $('month-field-' + month);
   function makeMessage(){
     let pieces=[];
-    if(mode==='normal') pieces=['【ふつうのおたより】',fieldText('normal-message')];
+    if(mode==='normal') pieces=['【ノガミ宛お便り】',fieldText('normal-message')];
     if(mode==='half'){
       pieces=['【刀剣乱舞2026年下半期振り返り】'];
       for(const m of months) if(!monthField(m).hidden && fieldText('month-'+m)) pieces.push('【'+m+'月】\n'+fieldText('month-'+m));
