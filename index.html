@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="referrer" content="no-referrer" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'" />
+<meta name="theme-color" content="#fbf8ff" />
+<meta name="description" content="ノガミの狸のおたより作成ページ。匿名OK、会員登録不要。" />
+<title>おたより、どうぞ。｜ノガミの狸</title>
+<style>
+:root{--ink:#51465d;--sub:#8f8395;--pink:#e86f9b;--pinkdeep:#c93f79;--line:#f0e7ef;--lavender:#eee8f8;--bg:#fcfaff;--paper:#fff;--focus:#a34d80}
+*{box-sizing:border-box} [hidden]{display:none!important}
+html{scroll-behavior:smooth} body{margin:0;background:linear-gradient(155deg,#fdfbff 0%,#fff9fb 74%,#fdfbff 100%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+button,textarea,input{font:inherit}button{cursor:pointer}button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.shell{width:min(100% - 32px,680px);margin:0 auto;padding:22px 0 44px}
+.brand{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 20px;gap:10px;font-size:12px;color:#756579;letter-spacing:.055em;font-weight:650}
+.brand__name{display:flex;align-items:center;gap:9px;color:#77667d}.brand__mark{width:22px;line-height:22px;text-align:center;background:#f8e7f1;color:#a33467;border-radius:8px}
+.hero{min-height:190px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:27px;padding:21px 22px 18px 30px;overflow:hidden;background:linear-gradient(110deg,#f7edf9 0%,#fff0f4 100%);position:relative}
+.hero::before{content:"";position:absolute;right:-44px;top:-95px;width:260px;height:260px;border-radius:50%;border:50px solid rgba(255,255,255,.36)}
+.hero-copy{position:relative;z-index:1;min-width:0;flex:1}
+.kicker{font-size:11px;letter-spacing:.18em;color:#785779;font-weight:700;margin:0 0 9px}
+h1{font-size:clamp(25px,4vw,35px);line-height:1.3;letter-spacing:.02em;margin:0;font-weight:750;color:#625071;text-wrap:balance}
+.hero-p{color:#795d75;font-size:12px;margin:11px 0 0;letter-spacing:.03em}
+.hero-fig{position:relative;flex:0 0 191px;max-width:36%;height:155px;z-index:1;pointer-events:none}
+
+
+.hero-fig{display:grid;place-items:center}
+.envelope{position:relative;display:grid;place-items:center;width:80%;max-width:142px;aspect-ratio:1.55;background:#fff9fc;border:1px solid #e9bfd6;border-radius:14px;overflow:hidden;transform:rotate(9deg);box-shadow:0 9px 17px #93637f24}
+.envelope::before{content:"";position:absolute;inset:0;background:#f1c8df;clip-path:polygon(0 0,100% 0,50% 60%)}
+.envelope::after{content:"";position:absolute;inset:0;background:#f6deea;clip-path:polygon(0 100%,50% 50%,100% 100%)}
+.seal{position:relative;z-index:1;display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#f3c0d8;color:#8c2e5e;font-size:15px}
+.panel{margin:16px 0 0;padding:28px;border:1px solid #eee7f1;background:var(--paper);border-radius:26px;box-shadow:0 10px 30px rgba(158,124,160,.055)}
+.section-title{font-size:15px;font-weight:750;margin:0 0 13px;color:#62576a}
+.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.mode{min-height:64px;background:#fff;border:1.5px solid #efe7f0;color:#786b7f;border-radius:16px;padding:12px 6px;font-weight:700;font-size:13px;line-height:1.35;transition:background .16s,border-color .16s,transform .16s}
+.mode[aria-pressed="true"]{background:#fce8f0;color:#b34274;border-color:#f4b8d1}
+.mode:hover{border-color:#e9b1c9} .mode:active{transform:scale(.98)}
+.field{margin:24px 0 0}label,.small-title{display:block;font-size:14px;font-weight:720;color:#65586a;margin:0 0 10px}.hint{font-size:12px;color:#776579;font-weight:500;margin-left:6px}
+input,textarea{width:100%;background:#fffcfe;color:var(--ink);border:1.5px solid #eae3ec;border-radius:15px;outline:none;padding:15px 16px;font-size:16px;line-height:1.65;box-shadow:none}input{height:54px}textarea{min-height:150px;resize:vertical}textarea::placeholder,input::placeholder{color:#796b7e}textarea:focus,input:focus{border-color:#dfa1bb;box-shadow:0 0 0 4px #fff0f6}
+.month-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.month{min-height:48px;border:1.5px solid #eee5f0;border-radius:13px;background:#fff;color:#716075;font-size:14px;font-weight:750;transition:background .15s,border-color .15s}
+.month[aria-pressed="true"]{background:#fce5ee;color:#b93f74;border-color:#f1b5cd}
+.month-field textarea{min-height:118px}
+.subtitle{font-size:12px;color:#9f8f9f;margin:-4px 0 16px}
+.divider{height:1px;background:#f4edf3;margin:27px 0 0}
+.action-row{margin-top:19px}
+.action{display:flex;justify-content:center;align-items:center;gap:9px;width:100%;min-height:62px;padding:14px 16px;background:linear-gradient(115deg,#af3c73,#a13468);color:#fff;border:0;border-radius:17px;font-weight:750;font-size:15px;box-shadow:0 8px 16px rgba(222,98,149,.18);transition:filter .15s,transform .15s}
+.action:hover{filter:brightness(.98)}.action:active{transform:translateY(1px)}.action svg{width:17px;height:17px;flex-shrink:0}
+.under-action{margin:10px 0 0;text-align:center;font-size:12px;color:#776579}
+.extras{margin:16px 0 0;display:flex;align-items:center;justify-content:center;gap:0 16px;flex-wrap:wrap;font-size:12px}
+.extras a,.extras button{color:#755c7c;text-decoration:none;border:0;background:transparent;display:inline-flex;align-items:center;min-height:44px;padding:4px 0;font-weight:620}
+.extras button{text-decoration:underline;text-decoration-color:#decedb;text-underline-offset:4px}
+.footer{font-size:12px;color:#776579;text-align:center;margin:24px 0 0}
+.footer details{margin:10px auto;max-width:580px;color:#776579;text-align:left;border-radius:14px;background:#fff;padding:0 13px;border:1px solid #f0e7ee}
+.footer summary{cursor:pointer;text-align:center;padding:12px;font-size:12px}
+.footer details p{margin:0;padding:0 4px 14px;line-height:1.8}
+.preview-box{display:block;min-height:128px;margin-top:14px;border-radius:14px;background:#fff9fc;border:1px dashed #e9cada;padding:13px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;color:#756478;max-height:280px;overflow:auto}
+.counter{margin:12px 0 -8px;font-size:12px;text-align:right;color:#776579}.counter.error{color:#c53669;font-weight:700}
+.status{display:none;background:#f2f9f5;color:#47715c;border:1px solid #d9e9df;border-radius:14px;margin:16px 0 0;padding:12px 13px;font-size:13px}
+.status.visible{display:block}.status.error{color:#ad466b;background:#fff1f5;border-color:#f7d3e1}
+@media(max-width:580px){.shell{width:min(100% - 24px,680px);padding-top:14px}.brand{padding-bottom:13px}.hero{min-height:152px;border-radius:22px;padding:16px 14px 16px 21px}.hero-fig{flex-basis:130px;height:125px;max-width:37%}.kicker{font-size:9px;margin-bottom:7px}h1{font-size:clamp(22px,6vw,28px)}.hero-p{font-size:10px;margin-top:7px}.panel{margin-top:12px;padding:21px 17px;border-radius:22px}.mode-grid{gap:7px}.mode{font-size:12px;min-height:58px;border-radius:13px;padding:9px 3px}.field{margin-top:19px}.month-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.month{min-height:45px}textarea{min-height:125px}.action-row{margin-top:17px}.action{min-height:58px}.divider{margin-top:22px}}
+@media(max-width:365px){h1{font-size:21px}.hero-fig{flex-basis:106px;max-width:35%}.hero-p{font-size:9px}.panel{padding:18px 14px}}
+@media(prefers-reduced-motion:reduce){.mode,.month,.action{transition:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="brand"><span class="brand__name"><span class="brand__mark" aria-hidden="true">✉</span>ノガミの狸</span><span>OTAYORI POST</span></div>
+  <header class="hero">
+    <div class="hero-copy"><p class="kicker">LETTER FOR NOGAMI</p><h1>おたより、どうぞ。</h1><p class="hero-p">匿名OK · ログイン不要</p></div>
+    <div class="hero-fig" aria-hidden="true"><span class="envelope"><span class="seal">♥</span></span></div>
+  </header>
+  <main class="panel">
+    <h2 class="section-title">なにを送る？</h2>
+    <div class="mode-grid" role="group" aria-label="おたよりの種類">
+      <button type="button" class="mode" data-type="normal" aria-pressed="true">ふつうの<br>おたより</button>
+      <button type="button" class="mode" data-type="half" aria-pressed="false">下半期<br>ふりかえり</button>
+      <button type="button" class="mode" data-type="anniversary" aria-pressed="false">12周年<br>おたより</button>
+    </div>
+    <div id="normal-fields"><div class="field"><label for="normal-message">おたより</label><textarea id="normal-message" placeholder="推しのこと、本丸のこと。なんでも聞かせてね。"></textarea></div></div>
+    <div id="half-fields" hidden>
+      <div class="field"><span class="small-title">いつのお話？ <span class="hint">複数選べます</span></span><div class="month-grid" id="month-grid"></div></div>
+      <div id="month-fields"></div>
+      <div class="field"><label for="half-summary">下半期の感想 <span class="hint">任意</span></label><textarea id="half-summary" placeholder="いちばんの思い出、来年への期待など"></textarea></div>
+    </div>
+    <div id="anniversary-fields" hidden><div class="field"><label for="anniversary-message">12周年のおたより</label><textarea id="anniversary-message" placeholder="初期刀との思い出、これからの期待など"></textarea></div></div>
+    <div class="field"><label for="nickname">ラジオネーム <span class="hint">任意・空欄で匿名</span></label><input id="nickname" type="text" maxlength="50" autocomplete="off" autocapitalize="off" placeholder="ラジオネーム" /></div>
+    <div class="divider"></div>
+    <div id="count" class="counter" aria-live="polite">0 / 1000</div>
+    <div class="action-row"><button type="button" id="send" class="action">コピーして別タブで開く <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><p class="under-action">コピー後、別タブのマシュマロに貼り付けて送信</p></div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <div class="extras"><button id="copy" type="button">文章だけコピー</button><button id="toggle-preview" type="button" aria-expanded="false" aria-controls="preview">文章を確認</button><a href="https://marshmallow-qa.com/nogami_tanuki?t=FOYATb&amp;utm_medium=url_text&amp;utm_source=promotion" rel="noopener noreferrer" target="_blank">直接マシュマロへ ↗</a></div>
+    <textarea id="preview" class="preview-box" aria-label="コピー用のおたより本文" readonly hidden></textarea>
+  </main>
+  <footer class="footer"><span>ノガミの狸 · 非公式のおたより作成ツール</span>
+  <details><summary>投稿について</summary><p>このページに入力した内容は保存・送信されません。「コピーして別タブで開く」で文章をコピーし、別タブのマシュマロで貼り付けて送信してください。元のフォームは開いたまま残ります。メールアドレスや本名は不要です。住所や連絡先などの個人情報は書かないでください。いただいたおたよりは配信で紹介する場合があります。GitHub Pagesやマシュマロでは接続時にアクセスログが記録されることがあります。投稿先でのログイン要否はマシュマロの受付設定によります。</p></details></footer>
+</div>
+<script>
+(() => {
+  'use strict';
+  const TARGET = 'https://marshmallow-qa.com/nogami_tanuki?t=FOYATb&utm_medium=url_text&utm_source=promotion';
+  const LIMIT = 1000;
+  const months = [7,8,9,10,11,12];
+  let mode = 'normal';
+  const $ = id => document.getElementById(id);
+  const charCount = s => Array.from(s).length;
+  const fieldText = id => $(id).value.trim();
+  const monthField = month => $('month-field-' + month);
+  function makeMessage(){
+    let pieces=[];
+    if(mode==='normal') pieces=['【ふつうのおたより】',fieldText('normal-message')];
+    if(mode==='half'){
+      pieces=['【刀剣乱舞2026年下半期振り返り】'];
+      for(const m of months) if(!monthField(m).hidden && fieldText('month-'+m)) pieces.push('【'+m+'月】\n'+fieldText('month-'+m));
+      if(fieldText('half-summary')) pieces.push('【下半期全体】\n'+fieldText('half-summary'));
+    }
+    if(mode==='anniversary') pieces=['【刀剣乱舞12周年】',fieldText('anniversary-message')];
+    pieces.push('ラジオネーム：'+(fieldText('nickname')||'匿名希望'));
+    return pieces.filter(Boolean).join('\n\n');
+  }
+  function hasContent(){
+    if(mode==='normal')return !!fieldText('normal-message');
+    if(mode==='anniversary')return !!fieldText('anniversary-message');
+    return !!fieldText('half-summary')||months.some(m=>!monthField(m).hidden && fieldText('month-'+m));
+  }
+  function update(){
+    const message=makeMessage(),n=charCount(message);
+    $('preview').value=message;
+    $('count').textContent=n+' / '+LIMIT+'文字';
+    $('count').classList.toggle('error',n>LIMIT);
+    return message;
+  }
+  function renderMonths() {
+    for (const month of months) {
+      const block = document.createElement('div');
+      block.id = 'month-field-' + month;
+      block.className = 'field month-field';
+      block.hidden = true;
+
+      const input = document.createElement('textarea');
+      input.id = 'month-' + month;
+      input.placeholder = month + '月の思い出をどうぞ';
+      input.addEventListener('input', update);
+
+      const label = document.createElement('label');
+      label.htmlFor = input.id;
+      label.textContent = month + '月のおたより';
+      block.append(label, input);
+      $('month-fields').append(block);
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'month';
+      button.textContent = month + '月';
+      button.setAttribute('aria-controls', block.id);
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', () => {
+        block.hidden = !block.hidden;
+        button.setAttribute('aria-pressed', String(!block.hidden));
+        update();
+      });
+      $('month-grid').append(button);
+    }
+  }
+  function showStatus(text,error=false){const el=$('status');el.textContent=text;el.className='status visible'+(error?' error':'');}
+  function check(){
+    if(!hasContent()){showStatus('おたよりを書いてください。',true);return null;}
+    const msg=update();if(charCount(msg)>LIMIT){showStatus('1,000文字以内にまとめてください。',true);return null;}return msg;
+  }
+  function copySynchronously(text) {
+    const previousFocus = document.activeElement;
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;inset:0 auto auto 0;width:1px;height:1px;opacity:0;pointer-events:none';
+    document.body.append(field);
+    field.focus({ preventScroll: true });
+    field.select();
+    field.setSelectionRange(0, text.length);
+    try {
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      field.remove();
+      previousFocus?.focus({ preventScroll: true });
+    }
+  }
+
+  async function copyWithClipboard(text) {
+    if (!window.isSecureContext || !navigator.clipboard?.writeText) return false;
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function openMarshmallow() {
+    const tab = window.open('about:blank', '_blank');
+    if (!tab || tab.closed) return false;
+    tab.opener = null;
+    tab.location.replace(TARGET);
+    return true;
+  }
+
+  async function copyAction(openTab) {
+    const message = check();
+    if (!message) return;
+
+    // Keep both actions in the click handler where synchronous copy is supported.
+    // Opening a tab before copying can move focus away from the clipboard source.
+    const copied = openTab
+      ? copySynchronously(message) || await copyWithClipboard(message)
+      : await copyWithClipboard(message) || copySynchronously(message);
+    if (!copied) {
+      $('preview').hidden = false;
+      $('toggle-preview').setAttribute('aria-expanded', 'true');
+      $('preview').focus();
+      $('preview').select();
+      showStatus('コピーできませんでした。本文を手動でコピーし、「直接マシュマロへ」を押してください。', true);
+      return;
+    }
+    if (!openTab) {
+      showStatus('コピーしました。マシュマロに貼り付けて送信できます。');
+      return;
+    }
+    if (openMarshmallow()) {
+      showStatus('コピーしました。別タブのマシュマロに貼り付けて送信してください。');
+      return;
+    }
+    showStatus('コピーしました。別タブを開けない場合は「直接マシュマロへ」を押してください。', true);
+  }
+
+  document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{
+    mode=btn.dataset.type;
+    document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+    for(const t of ['normal','half','anniversary'])$(t+'-fields').hidden=t!==mode;
+    $('status').className='status';update();
+  }));
+  for(const id of ['normal-message','half-summary','anniversary-message','nickname'])$(id).addEventListener('input',update);
+  $('copy').addEventListener('click',()=>copyAction(false));
+  $('send').addEventListener('click',()=>copyAction(true));
+  $('toggle-preview').addEventListener('click',()=>{let show=$('preview').hidden;$('preview').hidden=!show;$('toggle-preview').setAttribute('aria-expanded',String(show));if(show)update();});
+  renderMonths();update();
+})();
+</script>
+</body>
+</html>
