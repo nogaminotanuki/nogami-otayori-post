@@ -69,6 +69,7 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
 .month{min-height:46px;border:1.5px solid var(--line-strong);border-radius:999px;background:#fff;font-size:14px;font-weight:800;color:var(--sub);transition:background .15s,border-color .15s}
 .month[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
 .month-field textarea{min-height:110px}
+#mode-section[hidden]~#normal-fields>.field:first-child{margin-top:0}
 
 .divider{height:0;border-top:1.5px dashed var(--line);margin:26px 0 0}
 .counter-row{display:flex;align-items:center;gap:10px;margin:14px 0 0}
@@ -130,14 +131,16 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
     <figure class="hero-fig"><img src="img/nogami-tanuki.webp" width="560" height="531" alt="" decoding="async" /></figure>
   </header>
   <main class="panel">
-    <h2 class="section-title">なにを送る？</h2>
+    <section id="mode-section" aria-labelledby="mode-title">
+    <h2 class="section-title" id="mode-title">なにを送る？</h2>
     <div class="mode-grid" role="group" aria-label="おたよりの種類">
       <button type="button" class="mode" data-type="normal" aria-pressed="true"><span class="mode__label">ノガミ宛<br>お便り</span><span class="mode__period">いつでも</span></button>
-      <button type="button" class="mode" data-type="half" aria-pressed="false"><span class="mode__label">下半期<br>ふりかえり</span><span class="mode__period">12/8〜12/29</span></button>
-      <button type="button" class="mode" data-type="anniversary" aria-pressed="false"><span class="mode__label">12周年<br>おたより</span><span class="mode__period">1/1〜1/16</span></button>
+      <button type="button" class="mode" data-type="half" aria-pressed="false" hidden><span class="mode__label">下半期<br>ふりかえり</span><span class="mode__period">12/8〜12/29</span></button>
+      <button type="button" class="mode" data-type="anniversary" aria-pressed="false" hidden><span class="mode__label">12周年<br>おたより</span><span class="mode__period">1/1〜1/16</span></button>
     </div>
     <p id="mode-note" class="mode-note" role="status" aria-live="polite" hidden></p>
-    <div id="normal-fields"><div class="field"><label for="normal-message">おたより</label><textarea id="normal-message" placeholder="配信の感想、推しの話、最近あったこと。気軽に聞かせてね。"></textarea></div></div>
+    </section>
+    <div id="normal-fields"><div class="field"><label for="normal-message">ノガミへのお便り</label><textarea id="normal-message" placeholder="ノガミ宛の質問や配信の感想、その他もろもろどうぞ！"></textarea></div></div>
     <div id="half-fields" hidden>
       <div class="field"><span class="small-title">いつのお話？ <span class="hint">複数選べます</span></span><div class="month-grid" id="month-grid"></div></div>
       <div id="month-fields"></div>
@@ -340,7 +343,13 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
       if(!badge){badge=document.createElement('span');badge.className='mode__soon';btn.append(badge);}
       badge.textContent=ph==='open'?'受付中':ph==='soon'?'受付前':'受付終了';
       if(ph==='open')btn.removeAttribute('aria-disabled');else btn.setAttribute('aria-disabled','true');
+      // 期間外の枠は表示しない（書いている途中で締切を過ぎた枠だけは、案内のため残す）
+      btn.hidden=!(ph==='open'||mode===type);
     }
+    const visible=[...document.querySelectorAll('.mode')].filter(b=>!b.hidden).length;
+    document.querySelector('.mode-grid').style.gridTemplateColumns='repeat('+visible+',minmax(0,1fr))';
+    // 選べる枠が常設の1つだけなら「なにを送る？」ごと隠す
+    $('mode-section').hidden=visible<=1;
   }
   document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{
     applySchedule();
