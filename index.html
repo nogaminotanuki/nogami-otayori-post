@@ -365,6 +365,9 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
   $('send').addEventListener('click',()=>copyAction(true));
   $('toggle-preview').addEventListener('click',()=>{let show=$('preview').hidden;$('preview').hidden=!show;$('toggle-preview').setAttribute('aria-expanded',String(show));if(show)update();});
   renderMonths();applySchedule();update();
+  // 開いたまま受付開始・締切の時刻をまたいでも表示が切り替わるよう、1分ごとと画面に戻ったときに確かめ直す
+  setInterval(applySchedule,60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)applySchedule();});
 })();
 </script>
 </body>
