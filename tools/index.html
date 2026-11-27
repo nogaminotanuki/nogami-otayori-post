@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f0e6">
-  <meta name="description" content="ノガミの狸が作った刀剣乱舞ONLINEの便利ツールと、配信のお便りフォーム。">
+  <meta name="description" content="ノガミの狸が作った刀剣乱舞ONLINE・ぱずぎりの便利ツールと、配信のお便りフォーム。">
   <title>ノガミの狸｜ツール置き場</title>
   <style>
     :root {
@@ -38,6 +38,7 @@
     h2 { color: var(--green); font-size: 1.15rem; margin-block-end: 10px; }
     ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
     @media (min-width: 720px) { .game-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 720px) { .pazugiri-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .card {
       display: flex;
       flex-direction: column;
@@ -83,6 +84,21 @@
         </a></li>
       </ul>
     </section>
+    <section aria-labelledby="pazugiri-heading">
+      <h2 id="pazugiri-heading">刀剣乱舞ぱずぎりの便利ツール</h2>
+      <ul class="pazugiri-tools">
+        <li><a class="card" href="pazugiri/#pace">
+          <h3>イベント周回ペース計算機</h3>
+          <p>目標までに必要な周回数と、1日にかかる時間を試算できます。</p>
+          <span>周回ペースを計算する</span>
+        </a></li>
+        <li><a class="card" href="pazugiri/#drops">
+          <h3>素材ドロップ早見表</h3>
+          <p>素材やステージ番号から、通常ステージのドロップ先を探せます。</p>
+          <span>素材を探す</span>
+        </a></li>
+      </ul>
+    </section>
     <section aria-labelledby="letters-heading">
       <h2 id="letters-heading">配信へのお便り</h2>
       <ul>
@@ -93,7 +109,7 @@
         </a></li>
       </ul>
     </section>
-    <footer>刀剣乱舞ONLINEの便利ツールは非公式のファン制作です。</footer>
+    <footer>刀剣乱舞ONLINE・ぱずぎりの便利ツールは非公式のファン制作です。</footer>
   </main>
 </body>
 </html>
