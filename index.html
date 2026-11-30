@@ -114,6 +114,18 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
   .hero-fig{width:44%;right:-10px}
   .extras{grid-template-columns:1fr 1fr}.extras a{grid-column:1/-1}
 }
+.mode--featured[data-phase="open"]{
+  grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;gap:5px 12px;padding:16px;min-height:85px;
+  background:var(--green-deep);border-color:var(--green-deep);color:#fff
+}
+.mode--featured[data-phase="open"]:hover{background:var(--green)}
+.mode--featured[data-phase="open"][aria-pressed="true"]{box-shadow:inset 0 0 0 2px #c2d5b6}
+.mode--featured .mode__label{font-size:clamp(16px,4.2vw,22px)}
+.mode--featured[data-phase="open"] .mode__period{grid-column:1/-1;grid-row:2;color:#e6ede2;white-space:normal}
+.mode--featured[data-phase="open"] .mode__soon{grid-column:2;grid-row:1;margin:0}
+.theme-intro{margin:0 0 12px;font-size:14px;color:var(--sub)}
+.theme-intro strong{color:var(--green-deep)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -133,6 +145,7 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
     <section id="mode-section" aria-labelledby="mode-title">
     <h2 class="section-title" id="mode-title">なにを送る？</h2>
     <div class="mode-grid" role="group" aria-label="おたよりの種類">
+      <button type="button" class="mode mode--featured" data-type="outing" aria-pressed="false" hidden><span class="mode__label">刀剣おでかけの思い出 2026</span><span class="mode__period">12/2 23:59締切・12/3配信</span></button>
       <button type="button" class="mode" data-type="normal" aria-pressed="true"><span class="mode__label">ノガミ宛<br>お便り</span><span class="mode__period">いつでも</span></button>
       <button type="button" class="mode" data-type="touken" aria-pressed="false"><span class="mode__label">刀剣乱舞の<br>質問</span><span class="mode__period">いつでも</span></button>
       <button type="button" class="mode" data-type="half" aria-pressed="false" hidden><span class="mode__label">下半期<br>ふりかえり</span><span class="mode__period">12/8〜12/29</span></button>
@@ -142,6 +155,18 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
     </section>
     <div id="normal-fields"><div class="field"><label for="normal-message">ノガミへのお便り</label><textarea id="normal-message" placeholder="ノガミ個人への質問や配信の感想など、気軽にどうぞ！"></textarea></div></div>
     <div id="touken-fields" hidden><div class="field"><label for="touken-message">刀剣乱舞の質問</label><textarea id="touken-message" placeholder="刀剣乱舞ONLINEの遊び方やイベント、編成など、聞きたいことを書いてください。"></textarea></div></div>
+    <div id="outing-fields" hidden>
+      <div class="field">
+        <label for="outing-message">刀剣おでかけの思い出 2026</label>
+        <div id="outing-intro">
+          <p class="theme-intro"><strong>2026年、刀剣きっかけでどこへ行きましたか？</strong></p>
+          <p class="theme-intro">刀を見に行った博物館、推しゆかりの地への旅、舞台やコラボでのお出かけ。遠征でも、近所へのちょっとした寄り道でも、今年心に残った思い出を聞かせてください。</p>
+          <p class="theme-intro">「どこへ行ったか」と「何が心に残ったか」。ひとことからでも大歓迎です。いただいたお便りは、12月3日の配信でご紹介します。</p>
+          <p class="theme-intro"><strong>募集締切　12月2日（水）23:59</strong></p>
+        </div>
+        <textarea id="outing-message" aria-describedby="outing-intro" placeholder="どこへ行ったか、何が心に残ったかを聞かせてください。"></textarea>
+      </div>
+    </div>
     <div id="half-fields" hidden>
       <div class="field"><span class="small-title">いつのお話？ <span class="hint">複数選べます</span></span><div class="month-grid" id="month-grid"></div></div>
       <div id="month-fields"></div>
@@ -171,6 +196,12 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
   // opens：この時刻から受付　closes：この時刻になったら受付終了（締切日の翌日0:00を指定）
   const jst = s => new Date(s + '+09:00').getTime();
   const SCHEDULE = {
+    outing: {
+      name: '刀剣おでかけの思い出 2026',
+      opens: jst('2026-12-01T00:00:00'), closes: jst('2026-12-03T00:00:00'),
+      soonNote: '12月1日（火）から受付します。',
+      endedNote: '12月2日（水）23:59で受付を終了しました。'
+    },
     half: {
       name: '下半期ふりかえり',
       opens: jst('2026-12-08T00:00:00'), closes: jst('2026-12-30T00:00:00'),
@@ -201,6 +232,7 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
     let pieces=[];
     if(mode==='normal') pieces=['【ノガミ宛お便り】',fieldText('normal-message')];
     if(mode==='touken') pieces=['【刀剣乱舞の質問】',fieldText('touken-message')];
+    if(mode==='outing') pieces=['【'+SCHEDULE.outing.name+'】',fieldText('outing-message')];
     if(mode==='half'){
       pieces=['【刀剣乱舞2026年下半期振り返り】'];
       for(const m of months) if(!monthField(m).hidden && fieldText('month-'+m)) pieces.push('【'+m+'月】\n'+fieldText('month-'+m));
@@ -213,6 +245,7 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
   function bodyText(){
     if(mode==='normal')return fieldText('normal-message');
     if(mode==='touken')return fieldText('touken-message');
+    if(mode==='outing')return fieldText('outing-message');
     if(mode==='anniversary')return fieldText('anniversary-message');
     return months.filter(m=>!monthField(m).hidden).map(m=>fieldText('month-'+m)).concat(fieldText('half-summary')).join('');
   }
@@ -354,10 +387,10 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
     $('mode-note').hidden=true;
     mode=btn.dataset.type;
     document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-    for(const t of ['normal','touken','half','anniversary'])$(t+'-fields').hidden=t!==mode;
+    for(const t of ['normal','touken','outing','half','anniversary'])$(t+'-fields').hidden=t!==mode;
     $('status').className='status';update();
   }));
-  for(const id of ['normal-message','touken-message','half-summary','anniversary-message','nickname'])$(id).addEventListener('input',update);
+  for(const id of ['normal-message','touken-message','outing-message','half-summary','anniversary-message','nickname'])$(id).addEventListener('input',update);
   $('copy').addEventListener('click',()=>copyAction(false));
   $('send').addEventListener('click',()=>copyAction(true));
   $('toggle-preview').addEventListener('click',()=>{let show=$('preview').hidden;$('preview').hidden=!show;$('toggle-preview').setAttribute('aria-expanded',String(show));if(show)update();});
