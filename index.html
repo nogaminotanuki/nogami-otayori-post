@@ -158,6 +158,7 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
     </div>
     <p id="mode-note" class="mode-note" role="status" aria-live="polite" hidden></p>
     </section>
+    <div id="letter-form">
     <div id="normal-fields"><div class="field"><label for="normal-message">ノガミへのお便り</label><textarea id="normal-message" placeholder="ノガミ個人への質問や配信の感想など、気軽にどうぞ！"></textarea></div></div>
     <div id="touken-fields" hidden><div class="field"><label for="touken-message">刀剣乱舞の質問</label><textarea id="touken-message" placeholder="刀剣乱舞ONLINEの遊び方やイベント、編成など、聞きたいことを書いてください。"></textarea></div></div>
     <div id="outing-fields" hidden>
@@ -185,6 +186,7 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
     <div id="status" class="status" role="status" aria-live="polite"></div>
     <div class="extras"><button id="copy" type="button">コピーのみ</button><button id="toggle-preview" type="button" aria-expanded="false" aria-controls="preview">文章を確認</button><a href="https://marshmallow-qa.com/nogami_tanuki?t=FOYATb&amp;utm_medium=url_text&amp;utm_source=promotion" rel="noopener noreferrer" target="_blank">マシュマロへ ↗</a></div>
     <textarea id="preview" class="preview-box" aria-label="コピー用のおたより本文" readonly hidden></textarea>
+    </div>
   </main>
   <footer class="footer"><span>ノガミの狸 · 非公式のおたより作成ツール</span>
   <details><summary>投稿について</summary><p>このページに入力した内容は保存・送信されません。「コピーして別タブで開く」で文章をコピーし、別タブのマシュマロで貼り付けて送信してください。元のフォームは開いたまま残ります。メールアドレスや本名は不要です。住所や連絡先などの個人情報は書かないでください。いただいたおたよりは配信で紹介する場合があります。GitHub Pagesやマシュマロでは接続時にアクセスログが記録されることがあります。投稿先でのログイン要否はマシュマロの受付設定によります。</p></details></footer>
@@ -374,6 +376,19 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
   }
 
   function applySchedule(){
+    const outingEnded = phase('outing') === 'ended';
+    if(mode==='outing' && outingEnded && !$('letter-form').hidden){
+      const form=$('letter-form');
+      const outingButton=document.querySelector('.mode[data-type="outing"]');
+      const moveFocus=form.contains(document.activeElement)||document.activeElement===outingButton;
+      form.hidden=true;
+      $('preview').hidden=true;
+      $('toggle-preview').setAttribute('aria-expanded','false');
+      outingButton.setAttribute('aria-pressed','false');
+      $('mode-note').textContent=closedNote('outing');
+      $('mode-note').hidden=false;
+      if(moveFocus)document.querySelector('.mode[data-type="normal"]').focus();
+    }
     for(const type of Object.keys(SCHEDULE)){
       const btn=document.querySelector('.mode[data-type="'+type+'"]');
       const ph=phase(type);
@@ -382,14 +397,15 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
       if(!badge){badge=document.createElement('span');badge.className='mode__soon';btn.append(badge);}
       badge.textContent=ph==='open'?'受付中':ph==='soon'?'受付前':'受付終了';
       if(ph==='open')btn.removeAttribute('aria-disabled');else btn.setAttribute('aria-disabled','true');
-      // 期間外の枠は表示しない（書いている途中で締切を過ぎた枠だけは、案内のため残す）
-      btn.hidden=!(ph==='open'||mode===type);
+      // おでかけのお題は締切で閉じ、案内はボタンの下に表示する。
+      btn.hidden=!(ph==='open'||(mode===type && type!=='outing'));
     }
   }
   document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{
     applySchedule();
     if(!isOpen(btn.dataset.type)){$('mode-note').textContent=closedNote(btn.dataset.type);$('mode-note').hidden=false;return;}
     $('mode-note').hidden=true;
+    $('letter-form').hidden=false;
     mode=btn.dataset.type;
     document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
     for(const t of ['normal','touken','outing','half','anniversary'])$(t+'-fields').hidden=t!==mode;
@@ -402,6 +418,8 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
   renderMonths();applySchedule();update();
   // 開いたまま受付開始・締切の時刻をまたいでも表示が切り替わるよう、1分ごとと画面に戻ったときに確かめ直す
   setInterval(applySchedule,60000);
+  const outingTimeLeft=SCHEDULE.outing.closes-Date.now();
+  if(outingTimeLeft>0)setTimeout(applySchedule,outingTimeLeft);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)applySchedule();});
 })();
 </script>
