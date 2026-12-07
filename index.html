@@ -153,7 +153,7 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
       <button type="button" class="mode mode--featured" data-type="outing" aria-pressed="false" hidden><span class="mode__label">刀剣おでかけの思い出 2026</span><span class="mode__period">12/2 23:59締切・12/3配信</span><span class="mode__selection" aria-hidden="true">✓ 選択中</span></button>
       <button type="button" class="mode" data-type="normal" aria-pressed="true"><span class="mode__label">ノガミ宛<br>お便り</span><span class="mode__period">いつでも</span><span class="mode__selection" aria-hidden="true">✓ 選択中</span></button>
       <button type="button" class="mode" data-type="touken" aria-pressed="false"><span class="mode__label">刀剣乱舞の<br>質問</span><span class="mode__period">いつでも</span><span class="mode__selection" aria-hidden="true">✓ 選択中</span></button>
-      <button type="button" class="mode" data-type="half" aria-pressed="false" hidden><span class="mode__label">下半期<br>ふりかえり</span><span class="mode__period">12/8〜12/29</span><span class="mode__selection" aria-hidden="true">✓ 選択中</span></button>
+      <button type="button" class="mode" data-type="half" aria-pressed="false" hidden><span class="mode__label">下半期<br>ふりかえり</span><span class="mode__period"></span><span class="mode__selection" aria-hidden="true">✓ 選択中</span></button>
       <button type="button" class="mode" data-type="anniversary" aria-pressed="false" hidden><span class="mode__label">12周年<br>おたより</span><span class="mode__period">1/1〜1/16</span><span class="mode__selection" aria-hidden="true">✓ 選択中</span></button>
     </div>
     <p id="mode-note" class="mode-note" role="status" aria-live="polite" hidden></p>
@@ -211,9 +211,9 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
     },
     half: {
       name: '下半期ふりかえり',
-      opens: jst('2026-12-08T00:00:00'), closes: jst('2026-12-30T00:00:00'),
-      soonNote: '12月8日（火）から受付します。',
-      endedNote: '12月29日（火）で受付を終了しました。'
+      opens: null, closes: null,
+      soonNote: '受付開始までお待ちください。',
+      endedNote: '受付を終了しました。'
     },
     anniversary: {
       name: '12周年おたより',
@@ -226,6 +226,7 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
   const phase = type => {
     const c = SCHEDULE[type], now = Date.now();
     if (!c) return 'open';
+    if (c.opens === null || c.closes === null) return 'soon';
     return now < c.opens ? 'soon' : now >= c.closes ? 'ended' : 'open';
   };
   const isOpen = type => phase(type) === 'open';
