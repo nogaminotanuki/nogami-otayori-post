@@ -150,6 +150,7 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
     <section id="mode-section" aria-labelledby="mode-title">
     <h2 class="section-title" id="mode-title">なにを送る？</h2>
     <div class="mode-grid" role="group" aria-label="おたよりの種類">
+      <button type="button" class="mode mode--featured" data-type="bias" aria-pressed="false" hidden><span class="mode__label">ノガミに関する偏見</span><span class="mode__period">12/12 18:00締切</span><span class="mode__selection" aria-hidden="true">✓ 選択中</span></button>
       <button type="button" class="mode mode--featured" data-type="outing" aria-pressed="false" hidden><span class="mode__label">刀剣おでかけの思い出 2026</span><span class="mode__period">12/2 23:59締切・12/3配信</span><span class="mode__selection" aria-hidden="true">✓ 選択中</span></button>
       <button type="button" class="mode" data-type="normal" aria-pressed="true"><span class="mode__label">ノガミ宛<br>お便り</span><span class="mode__period">いつでも</span><span class="mode__selection" aria-hidden="true">✓ 選択中</span></button>
       <button type="button" class="mode" data-type="touken" aria-pressed="false"><span class="mode__label">刀剣乱舞の<br>質問</span><span class="mode__period">いつでも</span><span class="mode__selection" aria-hidden="true">✓ 選択中</span></button>
@@ -161,6 +162,17 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
     <div id="letter-form">
     <div id="normal-fields"><div class="field"><label for="normal-message">ノガミへのお便り</label><textarea id="normal-message" placeholder="ノガミ個人への質問や配信の感想など、気軽にどうぞ！"></textarea></div></div>
     <div id="touken-fields" hidden><div class="field"><label for="touken-message">刀剣乱舞の質問</label><textarea id="touken-message" placeholder="刀剣乱舞ONLINEの遊び方やイベント、編成など、聞きたいことを書いてください。"></textarea></div></div>
+    <div id="bias-fields" hidden>
+      <div class="field">
+        <label for="bias-message">ノガミに関する偏見</label>
+        <div id="bias-intro">
+          <p class="theme-intro"><strong>「ノガミさんって、〇〇してそう」</strong></p>
+          <p class="theme-intro">配信を見ていてふと思ったことや、ノガミへの勝手なイメージを教えてください。ひとことでも大歓迎です！</p>
+          <p class="theme-intro"><strong>募集締切　12月12日（土）18:00（日本時間）</strong></p>
+        </div>
+        <textarea id="bias-message" aria-describedby="bias-intro" placeholder="例：コンビニの新作お菓子、見つけたらとりあえず買ってそう。"></textarea>
+      </div>
+    </div>
     <div id="outing-fields" hidden>
       <div class="field">
         <label for="outing-message">刀剣おでかけの思い出 2026</label>
@@ -200,9 +212,15 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
   const months = [7,8,9,10,11,12];
   // ===== 受付期間（日本時間）=====
   // 日程を変えるときは opens / closes と表示文だけ直してください。
-  // opens：この時刻から受付　closes：この時刻になったら受付終了（締切日の翌日0:00を指定）
+  // opens：この時刻から受付　closes：この時刻になったら受付終了
   const jst = s => new Date(s + '+09:00').getTime();
   const SCHEDULE = {
+    bias: {
+      name: 'ノガミに関する偏見',
+      opens: jst('2026-12-11T00:00:00'), closes: jst('2026-12-12T18:00:00'),
+      soonNote: '12月11日（金）から受付します。',
+      endedNote: '12月12日（土）18:00で受付を終了しました。'
+    },
     outing: {
       name: '刀剣おでかけの思い出 2026',
       opens: jst('2026-12-01T00:00:00'), closes: jst('2026-12-03T00:00:00'),
@@ -222,6 +240,7 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
       endedNote: '1月16日（土）で受付を終了しました。'
     }
   };
+  const hideAfterDeadline = ['outing', 'bias'];
   // 'open' | 'soon' | 'ended'（常設枠は常に open）
   const phase = type => {
     const c = SCHEDULE[type], now = Date.now();
@@ -240,6 +259,7 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
     let pieces=[];
     if(mode==='normal') pieces=['【ノガミ宛お便り】',fieldText('normal-message')];
     if(mode==='touken') pieces=['【刀剣乱舞の質問】',fieldText('touken-message')];
+    if(mode==='bias') pieces=['【'+SCHEDULE.bias.name+'】',fieldText('bias-message')];
     if(mode==='outing') pieces=['【'+SCHEDULE.outing.name+'】',fieldText('outing-message')];
     if(mode==='half'){
       pieces=['【刀剣乱舞2026年下半期振り返り】'];
@@ -253,6 +273,7 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
   function bodyText(){
     if(mode==='normal')return fieldText('normal-message');
     if(mode==='touken')return fieldText('touken-message');
+    if(mode==='bias')return fieldText('bias-message');
     if(mode==='outing')return fieldText('outing-message');
     if(mode==='anniversary')return fieldText('anniversary-message');
     return months.filter(m=>!monthField(m).hidden).map(m=>fieldText('month-'+m)).concat(fieldText('half-summary')).join('');
@@ -377,16 +398,15 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
   }
 
   function applySchedule(){
-    const outingEnded = phase('outing') === 'ended';
-    if(mode==='outing' && outingEnded && !$('letter-form').hidden){
+    if (hideAfterDeadline.includes(mode) && phase(mode) === 'ended' && !$('letter-form').hidden) {
       const form=$('letter-form');
-      const outingButton=document.querySelector('.mode[data-type="outing"]');
-      const moveFocus=form.contains(document.activeElement)||document.activeElement===outingButton;
+      const activeButton=document.querySelector('.mode[data-type="'+mode+'"]');
+      const moveFocus=form.contains(document.activeElement)||document.activeElement===activeButton;
       form.hidden=true;
       $('preview').hidden=true;
       $('toggle-preview').setAttribute('aria-expanded','false');
-      outingButton.setAttribute('aria-pressed','false');
-      $('mode-note').textContent=closedNote('outing');
+      activeButton.setAttribute('aria-pressed','false');
+      $('mode-note').textContent=closedNote(mode);
       $('mode-note').hidden=false;
       if(moveFocus)document.querySelector('.mode[data-type="normal"]').focus();
     }
@@ -398,8 +418,7 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
       if(!badge){badge=document.createElement('span');badge.className='mode__soon';btn.append(badge);}
       badge.textContent=ph==='open'?'受付中':ph==='soon'?'受付前':'受付終了';
       if(ph==='open')btn.removeAttribute('aria-disabled');else btn.setAttribute('aria-disabled','true');
-      // おでかけのお題は締切で閉じ、案内はボタンの下に表示する。
-      btn.hidden=!(ph==='open'||(mode===type && type!=='outing'));
+      btn.hidden=!(ph==='open'||(mode===type && !hideAfterDeadline.includes(type)));
     }
   }
   document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{
@@ -409,18 +428,20 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
     $('letter-form').hidden=false;
     mode=btn.dataset.type;
     document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-    for(const t of ['normal','touken','outing','half','anniversary'])$(t+'-fields').hidden=t!==mode;
+    for(const t of ['normal','touken','bias','outing','half','anniversary'])$(t+'-fields').hidden=t!==mode;
     $('status').className='status';update();
   }));
-  for(const id of ['normal-message','touken-message','outing-message','half-summary','anniversary-message','nickname'])$(id).addEventListener('input',update);
+  for(const id of ['normal-message','touken-message','bias-message','outing-message','half-summary','anniversary-message','nickname'])$(id).addEventListener('input',update);
   $('copy').addEventListener('click',()=>copyAction(false));
   $('send').addEventListener('click',()=>copyAction(true));
   $('toggle-preview').addEventListener('click',()=>{let show=$('preview').hidden;$('preview').hidden=!show;$('toggle-preview').setAttribute('aria-expanded',String(show));if(show)update();});
   renderMonths();applySchedule();update();
   // 開いたまま受付開始・締切の時刻をまたいでも表示が切り替わるよう、1分ごとと画面に戻ったときに確かめ直す
   setInterval(applySchedule,60000);
-  const outingTimeLeft=SCHEDULE.outing.closes-Date.now();
-  if(outingTimeLeft>0)setTimeout(applySchedule,outingTimeLeft);
+  for (const type of hideAfterDeadline) {
+    const timeLeft = SCHEDULE[type].closes - Date.now();
+    if (timeLeft > 0 && timeLeft <= 2147483647) setTimeout(applySchedule, timeLeft);
+  }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)applySchedule();});
 })();
 </script>
