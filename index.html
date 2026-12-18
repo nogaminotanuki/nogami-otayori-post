@@ -192,6 +192,9 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
       </div>
     </div>
     <div id="half-fields" hidden>
+      <h2 id="half-title" class="section-title" tabindex="-1">年末配信｜刀剣乱舞 2026年下半期振り返り</h2>
+      <p class="theme-intro">2026年7月〜12月の刀剣乱舞で、心に残ったことを教えてください。ゲームのイベントや新刀剣男士の発表、刀剣を見に行った思い出など、ひとことからどうぞ。</p>
+      <p class="theme-intro"><strong>募集締切　12月26日（土）23:59（日本時間）</strong></p>
       <div class="field"><span class="small-title">いつのお話？ <span class="hint">複数選べます</span></span><div class="month-grid" id="month-grid"></div></div>
       <div id="month-fields"></div>
       <div class="field"><label for="half-summary">下半期の感想 <span class="hint">任意</span></label><textarea id="half-summary" placeholder="いちばんの思い出、来年への期待など"></textarea></div>
@@ -235,9 +238,9 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
     },
     half: {
       name: '下半期ふりかえり',
-      opens: null, closes: null,
-      soonNote: '受付開始までお待ちください。',
-      endedNote: '受付を終了しました。'
+      opens: jst('2026-12-18T00:00:00'), closes: jst('2026-12-27T00:00:00'),
+      soonNote: '12月18日（金）から受付します。',
+      endedNote: '12月26日（土）23:59で受付を終了しました。'
     },
     anniversary: {
       name: '12周年おたより',
@@ -420,24 +423,22 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
     update();
   }
 
+  const exclusiveModes = ['bias', 'half'];
+  const exclusiveFocus = { bias: 'bias-message', half: 'half-title' };
+
   function applySchedule() {
-    const biasOpen = isOpen('bias');
+    const exclusiveMode = exclusiveModes.find(isOpen);
     const modeSection = $('mode-section');
-    if (biasOpen !== (mode === 'bias')) {
+    const nextMode = exclusiveMode || (exclusiveModes.includes(mode) ? 'normal' : mode);
+    if (nextMode !== mode) {
+      const moveFocus = modeSection.contains(document.activeElement) || $('letter-form').contains(document.activeElement);
       $('preview').hidden = true;
       $('toggle-preview').setAttribute('aria-expanded', 'false');
+      selectMode(nextMode);
+      if (moveFocus) $(exclusiveFocus[nextMode] || 'normal-message').focus();
     }
-    if (biasOpen && mode !== 'bias') {
-      const moveFocus = modeSection.contains(document.activeElement) || $('letter-form').contains(document.activeElement);
-      selectMode('bias');
-      if (moveFocus) $('bias-message').focus();
-    } else if (!biasOpen && mode === 'bias') {
-      const moveFocus = $('letter-form').contains(document.activeElement);
-      selectMode('normal');
-      if (moveFocus) $('normal-message').focus();
-    }
-    modeSection.hidden = biasOpen;
-    $('hero-lead').hidden = biasOpen;
+    modeSection.hidden = Boolean(exclusiveMode);
+    $('hero-lead').hidden = Boolean(exclusiveMode);
     if (mode === 'outing' && phase('outing') === 'ended' && !$('letter-form').hidden) {
       const form=$('letter-form');
       const activeButton=document.querySelector('.mode[data-type="outing"]');
@@ -464,7 +465,7 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
   }
   document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{
     applySchedule();
-    if (mode === 'bias') return;
+    if (exclusiveModes.includes(mode)) return;
     if(!isOpen(btn.dataset.type)){$('mode-note').textContent=closedNote(btn.dataset.type);$('mode-note').hidden=false;return;}
     selectMode(btn.dataset.type);
   }));
@@ -475,7 +476,8 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
   renderMonths();applySchedule();update();
   // 開いたまま受付開始・締切の時刻をまたいでも表示が切り替わるよう、1分ごとと画面に戻ったときに確かめ直す
   setInterval(applySchedule,60000);
-  for (const boundary of [SCHEDULE.bias.opens, SCHEDULE.bias.closes, SCHEDULE.outing.closes]) {
+  const timedBoundaries = exclusiveModes.flatMap(type => [SCHEDULE[type].opens, SCHEDULE[type].closes]);
+  for (const boundary of [...timedBoundaries, SCHEDULE.outing.closes]) {
     const timeLeft = boundary - Date.now();
     if (timeLeft > 0 && timeLeft <= 2147483647) setTimeout(applySchedule, timeLeft);
   }
