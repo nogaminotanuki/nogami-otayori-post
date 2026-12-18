@@ -30,15 +30,16 @@ input:focus-visible,textarea:focus-visible{outline:none}
 
 /* ---- hero ---- */
 .hero{position:relative;overflow:hidden;border-radius:26px;background:var(--paper);border:1px solid var(--line);min-height:236px;display:flex;align-items:center;padding:24px 0 34px 26px}
-.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(var(--green) 0 5px,var(--paper) 5px 9px,var(--green) 9px 16px)}
+.hero::after{content:"";position:absolute;z-index:2;left:0;right:0;bottom:0;height:16px;background:linear-gradient(var(--green) 0 5px,var(--paper) 5px 9px,var(--green) 9px 16px)}
 .hero-copy{position:relative;z-index:2;max-width:58%}
 .kicker{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--leaf)}
 h1{margin:0;font-size:clamp(28px,6.4vw,38px);line-height:1.25;letter-spacing:.02em;font-weight:800;color:var(--green-deep)}
 .hero-lead{margin:10px 0 0;font-size:13px;color:var(--sub)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
 .chips li{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--green-soft);color:var(--green-deep)}
-.hero-fig{position:absolute;z-index:1;right:-6px;bottom:16px;width:min(46%,280px);aspect-ratio:560/531;margin:0}
-.hero-fig::before{content:"";position:absolute;inset:14% 6% 0 10%;border-radius:50% 50% 0 0;background:var(--green-soft)}
+.hero-fig{position:absolute;z-index:1;right:-6px;top:8px;bottom:4px;width:min(46%,280px);margin:0;display:flex;flex-direction:column;justify-content:safe flex-end}
+.hero-art{position:relative;flex:none;aspect-ratio:560/531}
+.hero-art::before{content:"";position:absolute;inset:14% 6% 0 10%;border-radius:50% 50% 0 0;background:var(--green-soft)}
 .hero-fig img{position:relative;display:block;width:100%;height:100%;object-fit:contain;object-position:bottom}
 
 /* ---- panel ---- */
@@ -148,7 +149,7 @@ input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--
       <p id="hero-lead" class="hero-lead">感想も質問も、<br>ひとことでも。</p>
       <ul class="chips"><li>匿名OK</li><li>ログイン不要</li></ul>
     </div>
-    <figure class="hero-fig"><img src="img/nogami-tanuki.webp" width="560" height="531" alt="" decoding="async" /></figure>
+    <figure class="hero-fig"><div class="hero-art"><img src="img/nogami-tanuki.webp" width="560" height="531" alt="" decoding="async" /></div></figure>
   </header>
   <main class="panel">
     <section id="mode-section" aria-labelledby="mode-title">
