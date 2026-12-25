@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f0e6">
-<meta name="description" content="刀剣乱舞ぱずぎりの通常ステージのドロップ先を、素材名やステージ番号から探せます。">
+<meta name="description" content="刀剣乱舞ぱずぎりの素材ドロップ早見表の試作版。通常ステージの一部を収録しています。">
 <title>素材ドロップ早見表｜ノガミの狸</title>
 <style>
 :root { color-scheme: light; --green: #2c4130; --soft: #ecf2e8; --paper: #fffdf8; --ink: #2f2926; --muted: #62584e; --line: #ded4c4; }
@@ -36,10 +36,10 @@ footer { margin-top: 18px; font-size: .9rem; color: var(--muted); }
 <body>
 <main>
 <a href="../../">← ツール置き場</a>
-<header><p>ノガミの狸｜刀剣乱舞ぱずぎり</p><h1>素材ドロップ早見表</h1></header>
+<header><p>ノガミの狸｜刀剣乱舞ぱずぎり 試作版</p><h1>素材ドロップ早見表</h1></header>
 <noscript>絞り込みにはJavaScriptを有効にしてください。</noscript>
 <section id="drops">
-<p class="note">通常ステージの一部を収録しています。素材名またはステージ番号で探せます。</p>
+<p class="note">収録済みの<span id="stage-total"></span>通常ステージから、素材名やステージ番号で探せます。データは一部収録です。</p>
 <div class="fields">
   <label>素材<select id="material"><option value="">すべての収録素材</option></select></label>
   <label>ステージ番号<input id="stage" type="search" placeholder="例 2-5"></label>
@@ -64,6 +64,7 @@ const drops = [
   ["3-35", ["ウロコ", "羽衣"]]
 ];
 
+document.querySelector("#stage-total").textContent = drops.length + "件の";
 const material = document.querySelector("#material");
 const stage = document.querySelector("#stage");
 const list = document.querySelector("#drop-list");

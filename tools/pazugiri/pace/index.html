@@ -32,13 +32,16 @@ button[type="reset"] { background: white; color: var(--green); }
 :focus-visible { outline: 3px solid #49704c; outline-offset: 3px; }
 #pace-result:not(:empty) { margin-top: 14px; border-radius: 10px; padding: 12px 14px; background: var(--soft); }
 #pace-result p { margin: 4px 0; }
+.pace-options { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--line); }
+.pace-options summary { min-height: 44px; padding-block: 8px; color: var(--green); font-weight: 700; cursor: pointer; }
+.pace-options[open] summary { margin-bottom: 8px; }
 footer { margin-top: 18px; font-size: .9rem; color: var(--muted); }
 </style>
 </head>
 <body>
 <main>
 <a href="../../">← ツール置き場</a>
-<header><p>ノガミの狸｜刀剣乱舞ぱずぎり</p><h1>イベント周回ペース計算機</h1></header>
+<header><p>ノガミの狸｜刀剣乱舞ぱずぎり 試作版</p><h1>イベント周回ペース計算機</h1></header>
 <noscript>計算にはJavaScriptを有効にしてください。</noscript>
 <section id="pace">
 <p class="note">遊べない日を除いた日数で、目標までに必要な周回数を試算します。</p>
@@ -48,15 +51,20 @@ footer { margin-top: 18px; font-size: .9rem; color: var(--muted); }
     <label>残りプレイ日数<input name="days" type="number" min="0" max="365" step="1" required placeholder="例 5"></label>
     <label>現在の累計<input name="current" type="number" min="0" max="999999999" step="1" required placeholder="例 230000"></label>
     <label>目標の累計<input name="goal" type="number" min="1" max="999999999" step="1" required placeholder="例 290000"></label>
-    <label>1周あたりの平均獲得数 <small>（任意）</small><input name="yield" type="number" min="0.01" max="999999999" step="0.01" placeholder="例 1000"></label>
-    <label>1周の所要時間（秒） <small>（任意）</small><input name="seconds" type="number" min="1" max="86400" step="1" placeholder="例 180"></label>
-    <label>1日に遊べる時間（分） <small>（任意）</small><input name="budget" type="number" min="0" max="1440" step="1" placeholder="例 30"></label>
   </div>
-  <p class="note">1周の所要時間には、リザルトや再出撃にかかる時間も含めてください。</p>
   <button type="submit">計算する</button>
   <button type="reset">クリア</button>
+  <div id="pace-result" aria-live="polite"></div>
+  <details class="pace-options" id="pace-options">
+    <summary>周回数・所要時間も試算する（任意）</summary>
+    <div class="fields">
+      <label>1周あたりの平均獲得数<input name="yield" type="number" min="0.01" max="999999999" step="0.01" placeholder="例 1000"></label>
+      <label>1周の所要時間（秒）<input name="seconds" type="number" min="1" max="86400" step="1" placeholder="例 180"></label>
+      <label>1日に遊べる時間（分）<input name="budget" type="number" min="0" max="1440" step="1" placeholder="例 30"></label>
+    </div>
+    <p class="note">1周の所要時間には、リザルトや再出撃の時間も含めてください。入力後は上の「計算する」を押すと結果が更新されます。</p>
+  </details>
 </form>
-<div id="pace-result" aria-live="polite"></div>
 </section>
 <footer>『刀剣乱舞ぱずぎり』の非公式ファンツールです。</footer>
 </main>
@@ -114,6 +122,8 @@ form.addEventListener("submit", event => {
     return paragraph;
   }));
 });
+const options = document.querySelector("#pace-options");
+options.addEventListener("invalid", () => { options.open = true; }, true);
 form.addEventListener("reset", () => result.replaceChildren());
 </script>
 </body>
